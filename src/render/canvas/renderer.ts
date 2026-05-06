@@ -31,6 +31,7 @@ export function drawFrame(
         const cols = Math.max(1, Math.floor(img.naturalWidth / atlasDef.frameW));
         const rows = Math.max(1, Math.floor(img.naturalHeight / atlasDef.frameH));
         const totalFrames = cols * rows;
+        // modulo keeps frameIdx in [0, totalFrames-1], so col and row are always in-bounds
         const frameIdx = shape.frame % totalFrames;
         const col = frameIdx % cols;
         const row = Math.floor(frameIdx / cols);
