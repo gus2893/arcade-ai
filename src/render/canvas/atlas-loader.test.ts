@@ -43,9 +43,9 @@ describe('loadAtlases', () => {
       frameH: 32,
     };
     const promise = loadAtlases([atlas]);
-    created[0].onload!();
+    created[0]!.onload!();
     const cache = await promise;
-    expect(created[0].src).toBe('/sprites/player.png');
+    expect(created[0]!.src).toBe('/sprites/player.png');
     expect(cache.has('player')).toBe(true);
   });
 
@@ -57,7 +57,7 @@ describe('loadAtlases', () => {
       frameH: 32,
     };
     const promise = loadAtlases([atlas]);
-    created[0].onerror!();
+    created[0]!.onerror!();
     await expect(promise).rejects.toThrow('Failed to load atlas "missing"');
   });
 
@@ -68,8 +68,8 @@ describe('loadAtlases', () => {
     ];
     const promise = loadAtlases(atlases);
     // Resolve out-of-order to verify concurrent loading
-    created[1].onload!();
-    created[0].onload!();
+    created[1]!.onload!();
+    created[0]!.onload!();
     const cache = await promise;
     expect(cache.has('a')).toBe(true);
     expect(cache.has('b')).toBe(true);
