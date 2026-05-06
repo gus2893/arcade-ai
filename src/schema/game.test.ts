@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { TickDefinition } from './tick';
 import { InputDefinition } from './input';
 import { EntityDefinition } from './entity';
+import { SceneDefinition } from './scene';
+import { GameDefinition, validateGame } from './game';
 
 describe('TickDefinition', () => {
   it('parses valid tick config', () => {
@@ -102,5 +104,101 @@ describe('EntityDefinition', () => {
     expect(() =>
       EntityDefinition.parse({ id: 'x', x: 0, y: 0, shape: { type: 'rect', h: 10, color: '#fff' } })
     ).toThrow();
+  });
+});
+
+describe('SceneDefinition', () => {
+  it('applies background default #000000 when omitted', () => {
+    const r = SceneDefinition.parse({ id: 's', width: 800, height: 600, entities: [] });
+    expect(r.background).toBe('#000000');
+  });
+
+  it('rejects width <= 0', () => {
+    expect(() =>
+      SceneDefinition.parse({ id: 's', width: -1, height: 600, entities: [] })
+    ).toThrow();
+  });
+
+  it('rejects height <= 0', () => {
+    expect(() =>
+      SceneDefinition.parse({ id: 's', width: 800, height: 0, entities: [] })
+    ).toThrow();
+  });
+});
+
+const minimalGame = {
+  version: '1',
+  title: 'Test Game',
+  tick: { hz: 60, seed: 0 },
+  input: { bindings: [] },
+  scenes: [
+    {
+      id: 'main',
+      background: '#000000',
+      width: 800,
+      height: 600,
+      entities: []
+    }
+  ]
+};
+
+describe('GameDefinition', () => {
+  it('parses a minimal valid game', () => {
+    const r = validateGame(minimalGame);
+    expect(r.version).toBe('1');
+    expect(r.title).toBe('Test Game');
+    expect(r.scenes).toHaveLength(1);
+  });
+
+  it('rejects wrong version literal', () => {
+    expect(() => validateGame({ ...minimalGame, version: '2' })).toThrow();
+  });
+
+  it('rejects empty scenes array', () => {
+    expect(() => validateGame({ ...minimalGame, scenes: [] })).toThrow();
+  });
+
+  it('rejects missing title', () => {
+    const { title: _t, ...rest } = minimalGame;
+    expect(() => validateGame(rest)).toThrow();
+  });
+
+  it('parses a game with an entity and graph', () => {
+    const r = validateGame({
+      ...minimalGame,
+      scenes: [
+        {
+          ...minimalGame.scenes[0],
+          entities: [
+            {
+              id: 'player',
+              x: 400,
+              y: 300,
+              shape: { type: 'rect', w: 32, h: 32, color: '#4ade80' },
+              graph: {
+                nodes: [{ id: 'left', type: 'input.action', params: { action: 'left' } }],
+                edges: []
+              }
+            }
+          ]
+        }
+      ]
+    });
+    expect(r.scenes[0]?.entities[0]?.graph?.nodes).toHaveLength(1);
+  });
+
+  it('validateGame throws with a field-level message for invalid input', () => {
+    try {
+      validateGame({
+        version: '1',
+        title: 'T',
+        tick: { seed: 0 },
+        input: { bindings: [] },
+        scenes: []
+      });
+      expect.fail('should have thrown');
+    } catch (e: unknown) {
+      expect(String(e)).toMatch(/scenes/i);
+    }
   });
 });
