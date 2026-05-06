@@ -22,4 +22,12 @@ canvas.width = def.scenes[0]!.width;
 canvas.height = def.scenes[0]!.height;
 
 const state = loadGame(def);
-runGame(state, canvas);
+try {
+  await runGame(state, canvas);
+} catch (e) {
+  const pre = document.createElement('pre');
+  pre.style.cssText = 'color:#f87171;padding:1rem';
+  pre.textContent = String(e);
+  document.body.appendChild(pre);
+  throw e;
+}

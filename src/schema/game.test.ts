@@ -5,6 +5,7 @@ import { EntityDefinition } from './entity';
 import { SceneDefinition } from './scene';
 import { GameDefinition, validateGame } from './game';
 import helloGame from '../../examples/hello.game.json';
+import spriteGame from '../../examples/sprite.game.json';
 
 describe('TickDefinition', () => {
   it('parses valid tick config', () => {
@@ -218,5 +219,115 @@ describe('hello.game.json', () => {
       from: 'left:held',
       to: 'vel:left'
     });
+  });
+});
+
+describe('sprite shape', () => {
+  const validSprite = {
+    id: 'hero',
+    x: 100,
+    y: 100,
+    shape: { type: 'sprite', atlas: 'player', frame: 0 },
+  };
+
+  it('accepts valid sprite shape', () => {
+    expect(() => EntityDefinition.parse(validSprite)).not.toThrow();
+  });
+
+  it('accepts sprite with optional w, h, flipX, flipY', () => {
+    expect(() =>
+      EntityDefinition.parse({
+        ...validSprite,
+        shape: { type: 'sprite', atlas: 'player', frame: 2, w: 48, h: 48, flipX: true, flipY: false },
+      })
+    ).not.toThrow();
+  });
+
+  it('rejects sprite with empty atlas', () => {
+    expect(() =>
+      EntityDefinition.parse({ ...validSprite, shape: { type: 'sprite', atlas: '', frame: 0 } })
+    ).toThrow();
+  });
+
+  it('rejects sprite with negative frame', () => {
+    expect(() =>
+      EntityDefinition.parse({ ...validSprite, shape: { type: 'sprite', atlas: 'player', frame: -1 } })
+    ).toThrow();
+  });
+
+  it('rejects sprite with fractional frame', () => {
+    expect(() =>
+      EntityDefinition.parse({ ...validSprite, shape: { type: 'sprite', atlas: 'player', frame: 0.5 } })
+    ).toThrow();
+  });
+
+  it('rejects sprite with missing atlas field', () => {
+    expect(() =>
+      EntityDefinition.parse({
+        id: 'hero', x: 100, y: 100,
+        shape: { type: 'sprite', frame: 0 },
+      })
+    ).toThrow();
+  });
+
+  it('rejects sprite with missing frame field', () => {
+    expect(() =>
+      EntityDefinition.parse({
+        id: 'hero', x: 100, y: 100,
+        shape: { type: 'sprite', atlas: 'player' },
+      })
+    ).toThrow();
+  });
+});
+
+describe('GameDefinition atlases field', () => {
+  const baseGame = {
+    version: '1',
+    title: 'Sprite Test',
+    tick: { hz: 60, seed: 0 },
+    input: { bindings: [] },
+    scenes: [{ id: 'main', width: 800, height: 600, entities: [] }],
+  };
+
+  it('accepts game without atlases and defaults to empty array', () => {
+    const result = GameDefinition.parse(baseGame);
+    expect(result.atlases).toEqual([]);
+  });
+
+  it('accepts game with valid atlases array', () => {
+    const result = GameDefinition.parse({
+      ...baseGame,
+      atlases: [{ id: 'player', url: '/sprites/player.png', frameW: 32, frameH: 32 }],
+    });
+    expect(result.atlases).toHaveLength(1);
+    expect(result.atlases[0]?.id).toBe('player');
+  });
+
+  it('rejects atlas with zero frameW', () => {
+    expect(() =>
+      GameDefinition.parse({
+        ...baseGame,
+        atlases: [{ id: 'p', url: '/p.png', frameW: 0, frameH: 32 }],
+      })
+    ).toThrow();
+  });
+
+  it('rejects atlas with empty id', () => {
+    expect(() =>
+      GameDefinition.parse({
+        ...baseGame,
+        atlases: [{ id: '', url: '/p.png', frameW: 32, frameH: 32 }],
+      })
+    ).toThrow();
+  });
+});
+
+describe('sprite.game.json canonical example', () => {
+  it('parses successfully with atlas and sprite entity', () => {
+    const result = GameDefinition.parse(spriteGame);
+    expect(result.atlases).toHaveLength(1);
+    expect(result.atlases[0]!.id).toBe('player');
+    const hero = result.scenes[0]!.entities[0]!;
+    expect(hero.shape.type).toBe('sprite');
   });
 });
