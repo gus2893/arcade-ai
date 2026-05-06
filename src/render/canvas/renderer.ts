@@ -10,7 +10,7 @@ export function drawFrame(
 
   for (const entity of state.entities) {
     const { shape } = entity.def;
-    ctx.fillStyle = shape.color;
+    if (shape.type !== 'sprite') ctx.fillStyle = shape.color;
 
     if (shape.type === 'rect') {
       ctx.fillRect(
@@ -19,7 +19,7 @@ export function drawFrame(
         shape.w,
         shape.h
       );
-    } else {
+    } else if (shape.type === 'circle') {
       ctx.beginPath();
       ctx.arc(entity.x, entity.y, shape.r, 0, Math.PI * 2);
       ctx.fill();
