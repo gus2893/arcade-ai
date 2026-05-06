@@ -11,7 +11,10 @@ let def;
 try {
   def = validateGame(helloGame);
 } catch (e) {
-  document.body.innerHTML = `<pre style="color:#f87171;padding:1rem">${e}</pre>`;
+  const pre = document.createElement('pre');
+  pre.style.cssText = 'color:#f87171;padding:1rem';
+  pre.textContent = String(e);
+  document.body.appendChild(pre);
   throw e;
 }
 
