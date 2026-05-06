@@ -5,6 +5,7 @@ import { EntityDefinition } from './entity';
 import { SceneDefinition } from './scene';
 import { GameDefinition, validateGame } from './game';
 import helloGame from '../../examples/hello.game.json';
+import spriteGame from '../../examples/sprite.game.json';
 
 describe('TickDefinition', () => {
   it('parses valid tick config', () => {
@@ -318,5 +319,15 @@ describe('GameDefinition atlases field', () => {
         atlases: [{ id: '', url: '/p.png', frameW: 32, frameH: 32 }],
       })
     ).toThrow();
+  });
+});
+
+describe('sprite.game.json canonical example', () => {
+  it('parses successfully with atlas and sprite entity', () => {
+    const result = GameDefinition.parse(spriteGame);
+    expect(result.atlases).toHaveLength(1);
+    expect(result.atlases[0]!.id).toBe('player');
+    const hero = result.scenes[0]!.entities[0]!;
+    expect(hero.shape.type).toBe('sprite');
   });
 });
