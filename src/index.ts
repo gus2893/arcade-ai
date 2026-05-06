@@ -76,6 +76,7 @@ export function runGame(
     while (accumulator >= stepMs) {
       tick(state, stepMs / 1000);
       accumulator -= stepMs;
+      state.justPressedActions.clear(); // clear after first tick — justPressed fires exactly once per physical key press
     }
 
     frameCount++;
