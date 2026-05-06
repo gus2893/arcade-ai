@@ -27,11 +27,13 @@ export function runGame(
   state: GameState,
   canvas: HTMLCanvasElement
 ): { stop(): void } {
-  const ctx = canvas.getContext('2d')!;
+  const ctxOrNull = canvas.getContext('2d');
+  if (!ctxOrNull) throw new Error('runGame: could not acquire 2d rendering context');
+  const ctx: CanvasRenderingContext2D = ctxOrNull;
   const stepMs = 1000 / state.def.tick.hz;
   let accumulator = 0;
   let lastTime = performance.now();
-  let rafId: number;
+  let rafId = 0;
 
   const heldKeys = new Set<string>();
   const pressedThisFrame = new Set<string>();
