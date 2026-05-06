@@ -7,6 +7,7 @@ import { coreTimer, coreConstant } from './nodes/core';
 import { inputAction } from './nodes/input';
 import { entitySetVelocityFromAxes, entityApplyForce } from './nodes/entity';
 import { drawFrame } from './render/canvas/renderer';
+import { loadAtlases } from './render/canvas/atlas-loader';
 
 // Register all built-in node types into the global registry
 globalRegistry.set(coreTimer.type, coreTimer);
@@ -23,13 +24,16 @@ export function loadGame(def: GameDefinition): GameState {
   return createGameState(def, globalRegistry);
 }
 
-export function runGame(
+export async function runGame(
   state: GameState,
   canvas: HTMLCanvasElement
-): { stop(): void } {
+): Promise<{ stop(): void }> {
   const ctxOrNull = canvas.getContext('2d');
   if (!ctxOrNull) throw new Error('runGame: could not acquire 2d rendering context');
   const ctx: CanvasRenderingContext2D = ctxOrNull;
+
+  const atlasCache = await loadAtlases(state.def.atlases);
+
   const stepMs = 1000 / state.def.tick.hz;
   let accumulator = 0;
   let lastTime = performance.now();
@@ -87,7 +91,7 @@ export function runGame(
       fpsAccum -= 1000;
     }
 
-    drawFrame(ctx, state.scene, fps);
+    drawFrame(ctx, state.scene, fps, atlasCache, state.def.atlases);
     rafId = requestAnimationFrame(frame);
   }
 
@@ -98,6 +102,6 @@ export function runGame(
       cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
-    }
+    },
   };
 }
