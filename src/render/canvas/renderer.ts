@@ -23,6 +23,8 @@ export function drawFrame(
       ctx.beginPath();
       ctx.arc(entity.x, entity.y, shape.r, 0, Math.PI * 2);
       ctx.fill();
+    } else {
+      // sprite rendering handled in Task 4 renderer rewrite
     }
   }
 

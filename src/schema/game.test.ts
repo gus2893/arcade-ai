@@ -259,6 +259,24 @@ describe('sprite shape', () => {
       EntityDefinition.parse({ ...validSprite, shape: { type: 'sprite', atlas: 'player', frame: 0.5 } })
     ).toThrow();
   });
+
+  it('rejects sprite with missing atlas field', () => {
+    expect(() =>
+      EntityDefinition.parse({
+        id: 'hero', x: 100, y: 100,
+        shape: { type: 'sprite', frame: 0 },
+      })
+    ).toThrow();
+  });
+
+  it('rejects sprite with missing frame field', () => {
+    expect(() =>
+      EntityDefinition.parse({
+        id: 'hero', x: 100, y: 100,
+        shape: { type: 'sprite', atlas: 'player' },
+      })
+    ).toThrow();
+  });
 });
 
 describe('GameDefinition atlases field', () => {
