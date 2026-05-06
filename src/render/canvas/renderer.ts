@@ -1,30 +1,50 @@
 import type { SceneState } from '../../runtime/state';
+import type { AtlasCache } from './atlas-loader';
+import type { AtlasDefinition } from '../../schema/atlas';
 
 export function drawFrame(
   ctx: CanvasRenderingContext2D,
   state: SceneState,
-  fps: number
+  fps: number,
+  atlasCache: AtlasCache = new Map(),
+  atlases: AtlasDefinition[] = []
 ): void {
   ctx.fillStyle = state.background;
   ctx.fillRect(0, 0, state.width, state.height);
 
   for (const entity of state.entities) {
     const { shape } = entity.def;
-    if (shape.type !== 'sprite') ctx.fillStyle = shape.color;
 
     if (shape.type === 'rect') {
-      ctx.fillRect(
-        entity.x - shape.w / 2,
-        entity.y - shape.h / 2,
-        shape.w,
-        shape.h
-      );
+      ctx.fillStyle = shape.color;
+      ctx.fillRect(entity.x - shape.w / 2, entity.y - shape.h / 2, shape.w, shape.h);
     } else if (shape.type === 'circle') {
+      ctx.fillStyle = shape.color;
       ctx.beginPath();
       ctx.arc(entity.x, entity.y, shape.r, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      // sprite rendering handled in Task 4 renderer rewrite
+      // shape.type === 'sprite'
+      const img = atlasCache.get(shape.atlas);
+      const atlasDef = atlases.find((a) => a.id === shape.atlas);
+      if (img && atlasDef) {
+        const cols = Math.max(1, Math.floor(img.naturalWidth / atlasDef.frameW));
+        const rows = Math.max(1, Math.floor(img.naturalHeight / atlasDef.frameH));
+        const totalFrames = cols * rows;
+        const frameIdx = shape.frame % totalFrames;
+        const col = frameIdx % cols;
+        const row = Math.floor(frameIdx / cols);
+        const sx = col * atlasDef.frameW;
+        const sy = row * atlasDef.frameH;
+        const dw = shape.w ?? atlasDef.frameW;
+        const dh = shape.h ?? atlasDef.frameH;
+        ctx.save();
+        ctx.translate(entity.x, entity.y);
+        if (shape.flipX) ctx.scale(-1, 1);
+        if (shape.flipY) ctx.scale(1, -1);
+        ctx.drawImage(img, sx, sy, atlasDef.frameW, atlasDef.frameH, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore();
+      }
     }
   }
 
