@@ -20,6 +20,10 @@ describe('AtlasDefinition', () => {
     expect(() => AtlasDefinition.parse({ ...valid, frameW: 0 })).toThrow();
   });
 
+  it('rejects negative frameW', () => {
+    expect(() => AtlasDefinition.parse({ ...valid, frameW: -1 })).toThrow();
+  });
+
   it('rejects negative frameH', () => {
     expect(() => AtlasDefinition.parse({ ...valid, frameH: -1 })).toThrow();
   });
