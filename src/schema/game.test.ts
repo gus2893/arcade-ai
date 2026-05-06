@@ -208,8 +208,15 @@ describe('hello.game.json', () => {
   it('parses the canonical example without errors', () => {
     const r = validateGame(helloGame);
     expect(r.title).toBe('Hello Arcade');
+    expect(r.tick.hz).toBe(60);
+    expect(r.tick.seed).toBe(12345);
+    expect(r.input.bindings).toHaveLength(4);
     expect(r.scenes[0]?.entities[0]?.id).toBe('player');
     expect(r.scenes[0]?.entities[0]?.graph?.nodes).toHaveLength(5);
     expect(r.scenes[0]?.entities[0]?.graph?.edges).toHaveLength(4);
+    expect(r.scenes[0]?.entities[0]?.graph?.edges[0]).toMatchObject({
+      from: 'left:held',
+      to: 'vel:left'
+    });
   });
 });
