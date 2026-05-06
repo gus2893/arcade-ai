@@ -4,6 +4,7 @@ import { InputDefinition } from './input';
 import { EntityDefinition } from './entity';
 import { SceneDefinition } from './scene';
 import { GameDefinition, validateGame } from './game';
+import helloGame from '../../examples/hello.game.json';
 
 describe('TickDefinition', () => {
   it('parses valid tick config', () => {
@@ -200,5 +201,15 @@ describe('GameDefinition', () => {
     } catch (e: unknown) {
       expect(String(e)).toMatch(/scenes/i);
     }
+  });
+});
+
+describe('hello.game.json', () => {
+  it('parses the canonical example without errors', () => {
+    const r = validateGame(helloGame);
+    expect(r.title).toBe('Hello Arcade');
+    expect(r.scenes[0]?.entities[0]?.id).toBe('player');
+    expect(r.scenes[0]?.entities[0]?.graph?.nodes).toHaveLength(5);
+    expect(r.scenes[0]?.entities[0]?.graph?.edges).toHaveLength(4);
   });
 });

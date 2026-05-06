@@ -1,0 +1,44 @@
+{
+  "version": "1",
+  "title": "Hello Arcade",
+  "tick": { "hz": 60, "seed": 12345 },
+  "input": {
+    "bindings": [
+      { "action": "left",  "keys": ["ArrowLeft",  "KeyA"] },
+      { "action": "right", "keys": ["ArrowRight", "KeyD"] },
+      { "action": "up",    "keys": ["ArrowUp",    "KeyW"] },
+      { "action": "down",  "keys": ["ArrowDown",  "KeyS"] }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "main",
+      "background": "#1a1a2e",
+      "width": 800,
+      "height": 600,
+      "entities": [
+        {
+          "id": "player",
+          "x": 400,
+          "y": 300,
+          "shape": { "type": "rect", "w": 32, "h": 32, "color": "#4ade80" },
+          "graph": {
+            "nodes": [
+              { "id": "left",  "type": "input.action", "params": { "action": "left" } },
+              { "id": "right", "type": "input.action", "params": { "action": "right" } },
+              { "id": "up",    "type": "input.action", "params": { "action": "up" } },
+              { "id": "down",  "type": "input.action", "params": { "action": "down" } },
+              { "id": "vel",   "type": "entity.setVelocityFromAxes", "params": { "speed": 200 } }
+            ],
+            "edges": [
+              { "from": "left:held",  "to": "vel:left" },
+              { "from": "right:held", "to": "vel:right" },
+              { "from": "up:held",    "to": "vel:up" },
+              { "from": "down:held",  "to": "vel:down" }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
