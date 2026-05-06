@@ -9,7 +9,9 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "skipLibCheck": true,
-    "outDir": "dist"
+    "outDir": "dist",
+    "isolatedModules": true
   },
-  "include": ["src", "examples"]
+  "include": ["src", "examples"],
+  "exclude": ["node_modules", "dist"]
 }
